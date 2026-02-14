@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyze Media - Proof of Life</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>📂 Synthetic Media Analyzer</h1>
+    <p class="subtitle">Upload video or audio to check authenticity.</p>
+
+    <input type="file" id="mediaFile" accept="video/*,audio/*">
+    <button id="analyzeBtn" class="btn">🔍 Analyze</button>
+    <p id="result" style="margin-top: 15px; color: #ffdd59;"></p>
+</div>
+
+<script>
+const analyzeBtn = document.getElementById('analyzeBtn');
+const mediaFile = document.getElementById('mediaFile');
+const result = document.getElementById('result');
+
+analyzeBtn.addEventListener('click', async () => {
+
+    if (!mediaFile.files.length) {
+        result.textContent = "❌ Please select a file";
+        return;
+    }
+
+    result.textContent = "🔄 Analyzing...";
+
+    const file = mediaFile.files[0];
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/analyze-video/", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        const data = await response.json();
+
+        result.textContent =
+            `FPS: ${data.fps}
+Resolution: ${data.resolution}
+Frames: ${data.frames}
+Blur Score: ${data.blur_score}
+Result: ${data.analysis}`;
+
+    } catch (error) {
+        console.error(error);
+        result.textContent = "❌ Error analyzing media";
+    }
+});
+</script>
+
+
+
+</body>
+</html>
